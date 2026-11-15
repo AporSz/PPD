@@ -4,5 +4,5 @@ project(hw5)
 set(CMAKE_CXX_STANDARD 20)
 
 add_executable(hw5 main.cpp
-        Queue.cpp
-        Queue.h)
+        SolutionQueue.cpp
+        SolutionQueue.h)

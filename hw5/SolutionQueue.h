@@ -9,17 +9,21 @@ struct Node {
     int ID;
     int grade;
     Node* next;
+    ~Node() {
+        delete next;
+    }
 };
 
-class Queue {
+class SolutionQueue {
 private:
     Node* head;
     Node* tail;
 public:
-    Queue();
-    bool isEmpty();
+    SolutionQueue();
+    [[nodiscard]] bool isEmpty() const;
     void add(int ID, int grade);
-    ~Queue()=default;
+    Node pop();
+    ~SolutionQueue();
 };
 
 
