@@ -1,0 +1,3 @@
+I tried to implement code by myself as much as possible. I did use AI to solve hw4.
+I also asked AI to replicate my Java code in C++ because i was too lazy to write it again.
+And i also used it for scripts (both Python and shell scripts).
