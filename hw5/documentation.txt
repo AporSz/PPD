@@ -1,0 +1,159 @@
+Homework 5 - Student Grades with Producer-Consumer Threads
+
+Overview
+
+The program reads grades from ten project files and calculates each
+student's final grade. A student can be absent from a project's file. The
+final grade is the sum of that student's project grades divided by 10.
+
+The result list is a manually implemented linked list. It is sorted by
+student ID and contains at most one node per student. When a record for an
+existing ID is added, its grade is accumulated; otherwise, a node is
+inserted at the appropriate position.
+
+Input data
+
+The input files are:
+
+files/project1.txt
+files/project2.txt
+...
+files/project10.txt
+
+Each line has two integer fields separated by whitespace:
+
+student_id project_grade
+
+The supplied generator creates data for 100 students, with 70 to 100 records
+per project file. IDs are in the range 1 to 100, and project grades are in
+the range 1 to 10. An ID appears no more than once in an individual project
+file. Record order is randomized independently in each file.
+
+Generate or replace all ten input files from the hw5 directory:
+
+python3 generate_data.py
+
+For reproducible files, pass an integer seed:
+
+python3 generate_data.py --seed 515
+
+Execution modes
+
+The program accepts three command-line arguments:
+
+./build-release/hw5 <p> <pr> <type>
+
+- p: total number of threads for the multi-threaded configuration.
+- pr: number of reader threads, including the main thread.
+- type: s for sequential, or m for multi-threaded.
+
+Examples:
+
+./build-release/hw5 1 1 s
+./build-release/hw5 4 2 m
+./build-release/hw5 16 3 m
+
+For sequential mode, p and pr are required positive integers but do not
+change the execution. For multi-threaded mode, supported configurations are
+p = 4, 8, or 16 and pr = 2 or 3. The number of worker threads is p - pr.
+The main thread is one of the readers: it reads its assigned files while
+pr - 1 additional reader threads and p - pr worker threads run concurrently.
+
+Synchronization design
+
+Reader threads open their assigned project files, read one record at a time,
+and enqueue each (ID, grade) pair in a shared unbounded std::queue. A
+std::counting_semaphore starts at zero and tracks available queue items.
+After enqueuing a record, a reader releases the semaphore. Before removing
+an item, a worker acquires it.
+
+The queue is not internally synchronized, so a queue mutex protects queue
+insertion and removal. A separate list mutex protects each complete
+search-and-update or insertion operation on the sorted result list.
+
+After all reader threads and the main reader have finished, the main thread
+enqueues one stop item per worker and releases the semaphore for each stop
+item. Workers exit when they consume a stop item. This makes worker
+termination depend on completion of all readers, not just on the queue being
+temporarily empty.
+
+Output files
+
+Sequential mode writes the result to S_Results.txt. Multi-threaded mode
+writes the result to Results.txt. Both contain one line per student, ordered
+by ID, with the student ID and final grade (the accumulated grade divided
+by 10).
+
+The program resolves input and output paths relative to its source/project
+directory, so it can also be launched with a build-directory working
+directory, as is common in CLion.
+
+Build
+
+The benchmark script configures a C++20 Release build in build-release.
+Build manually from the hw5 directory with:
+
+cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release
+cmake --build build-release --config Release --parallel
+
+Testing and performance
+
+scripts/script.sh runs one configuration 10 separate times. Each run is a
+new program invocation; the program does not repeat its own computation
+internally to produce timings. The script first runs sequential mode to
+create a reference result, then compares every measured output against that
+reference using cmp. It stops if execution fails, the timing cannot be
+parsed, the output is missing, or the files differ.
+
+The timer in the program surrounds the selected full implementation, so the
+measured interval includes reading the project files and writing the result
+file. The script records all ten elapsed times and their arithmetic mean.
+Individual results are written to scripts/results.csv by default:
+
+timestamp,p,pr,type,run,time_seconds
+
+Example one-configuration runs:
+
+./scripts/script.sh 1 1 s
+./scripts/script.sh 4 2 m
+
+scripts/run_all.sh runs all seven required configurations:
+
+1) Sequential mode (s).
+2) p = 4, pr = 2, multi-threaded mode (m).
+3) p = 4, pr = 3, multi-threaded mode (m).
+4) p = 8, pr = 2, multi-threaded mode (m).
+5) p = 8, pr = 3, multi-threaded mode (m).
+6) p = 16, pr = 2, multi-threaded mode (m).
+7) p = 16, pr = 3, multi-threaded mode (m).
+
+Each configuration is run 10 times. The suite can be started from the hw5
+directory with:
+
+./scripts/run_all.sh
+
+List configurations without running them:
+
+./scripts/run_all.sh --dry-run
+
+Resume at a 1-based configuration ID:
+
+./scripts/run_all.sh --start-id 4
+
+Starting from configuration 1 replaces all_results.csv. Resuming at a later
+ID requires an existing results file with the expected header and the
+sequential baseline row. Select the next configuration that has not already
+completed to avoid duplicate rows.
+
+The suite writes one average row per configuration to all_results.csv:
+
+timestamp,p,pr,type,average_time_seconds,sequential_over_parallel_ratio
+
+The ratio is calculated as:
+
+T_sequential / T_parallel
+
+The sequential row has a ratio of 1. A ratio greater than 1 means the
+multi-threaded configuration was faster for the measured input and machine;
+a ratio below 1 means it was slower. These timings are machine- and
+input-dependent.
