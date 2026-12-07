@@ -1,0 +1,1 @@
+/usr/bin/c++ -O3 -DNDEBUG -Wl,--dependency-file=CMakeFiles/hw5.dir/link.d CMakeFiles/hw5.dir/main.cpp.o CMakeFiles/hw5.dir/SolutionQueue.cpp.o -o hw5

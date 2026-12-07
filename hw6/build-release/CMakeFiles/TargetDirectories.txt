@@ -1,0 +1,3 @@
+/home/apor/Documents/My_Things/UNI/PPD/hw5/build-release/CMakeFiles/hw5.dir
+/home/apor/Documents/My_Things/UNI/PPD/hw5/build-release/CMakeFiles/edit_cache.dir
+/home/apor/Documents/My_Things/UNI/PPD/hw5/build-release/CMakeFiles/rebuild_cache.dir
