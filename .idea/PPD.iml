@@ -3,7 +3,47 @@
   <component name="NewModuleRootManager" inherit-compiler-output="true">
     <exclude-output />
     <content url="file://$MODULE_DIR$">
+      <excludeFolder url="file://$MODULE_DIR$/hw1/hw1-ppd-cpp/build/CMakeFiles/4.4.4/CompilerIdC/tmp" />
+      <excludeFolder url="file://$MODULE_DIR$/hw1/hw1-ppd-cpp/build/CMakeFiles/4.4.4/CompilerIdCXX/tmp" />
       <excludeFolder url="file://$MODULE_DIR$/hw1/hw1-ppd-cpp/build/CMakeFiles/hw1_ppd_cpp.dir/compiler_depend.ts" />
+      <excludeFolder url="file://$MODULE_DIR$/hw1/hw1-ppd-cpp/build/CMakeFiles/pkgRedirects" />
+      <excludeFolder url="file://$MODULE_DIR$/hw1/hw1-ppd-cpp/cmake-build-debug/.cmake" />
+      <excludeFolder url="file://$MODULE_DIR$/hw1/hw1-ppd-cpp/cmake-build-debug/CMakeFiles/4.3.1/CompilerIdC/tmp" />
+      <excludeFolder url="file://$MODULE_DIR$/hw1/hw1-ppd-cpp/cmake-build-debug/CMakeFiles/4.3.1/CompilerIdCXX/tmp" />
+      <excludeFolder url="file://$MODULE_DIR$/hw1/hw1-ppd-cpp/cmake-build-debug/CMakeFiles/pkgRedirects" />
+      <excludeFolder url="file://$MODULE_DIR$/hw1/hw1-ppd-cpp/cmake-build-release" />
+      <excludeFolder url="file://$MODULE_DIR$/hw1/hw1-ppd-java/out" />
+      <excludeFolder url="file://$MODULE_DIR$/hw2/hw2-ppd-cpp/.idea" />
+      <excludeFolder url="file://$MODULE_DIR$/hw2/hw2-ppd-cpp/build" />
+      <excludeFolder url="file://$MODULE_DIR$/hw2/hw2-ppd-cpp/cmake-build-debug" />
+      <excludeFolder url="file://$MODULE_DIR$/hw2/hw2-ppd-cpp/cmake-build-release" />
+      <excludeFolder url="file://$MODULE_DIR$/hw2/hw2-ppd-java/.idea" />
+      <excludeFolder url="file://$MODULE_DIR$/hw2/hw2-ppd-java/out" />
+      <excludeFolder url="file://$MODULE_DIR$/hw3/hw3-ppd-cpp/.idea" />
+      <excludeFolder url="file://$MODULE_DIR$/hw3/hw3-ppd-cpp/build" />
+      <excludeFolder url="file://$MODULE_DIR$/hw3/hw3-ppd-cpp/cmake-build-debug" />
+      <excludeFolder url="file://$MODULE_DIR$/hw3/hw3-ppd-cpp/cmake-build-release" />
+      <excludeFolder url="file://$MODULE_DIR$/hw3/hw3-ppd-java/.idea" />
+      <excludeFolder url="file://$MODULE_DIR$/hw3/hw3-ppd-java/out" />
+      <excludeFolder url="file://$MODULE_DIR$/hw4/.idea" />
+      <excludeFolder url="file://$MODULE_DIR$/hw4/build-mpi" />
+      <excludeFolder url="file://$MODULE_DIR$/hw4/build-mpi-ssend" />
+      <excludeFolder url="file://$MODULE_DIR$/hw4/cmake-build-debug" />
+      <excludeFolder url="file://$MODULE_DIR$/hw4/cmake-build-release" />
+      <excludeFolder url="file://$MODULE_DIR$/hw5/.idea" />
+      <excludeFolder url="file://$MODULE_DIR$/hw5/build-release" />
+      <excludeFolder url="file://$MODULE_DIR$/hw5/cmake-build-debug" />
+      <excludeFolder url="file://$MODULE_DIR$/hw6/.idea" />
+      <excludeFolder url="file://$MODULE_DIR$/hw6/build-release-hw6" />
+      <excludeFolder url="file://$MODULE_DIR$/hw6/build-release/CMakeFiles/4.5.0/CompilerIdC/tmp" />
+      <excludeFolder url="file://$MODULE_DIR$/hw6/build-release/CMakeFiles/4.5.0/CompilerIdCXX/tmp" />
+      <excludeFolder url="file://$MODULE_DIR$/hw6/build-release/CMakeFiles/pkgRedirects" />
+      <excludeFolder url="file://$MODULE_DIR$/hw6/cmake-build-debug" />
+      <excludeFolder url="file://$MODULE_DIR$/lab1/out" />
+      <excludeFolder url="file://$MODULE_DIR$/lab2/out" />
+      <excludeFolder url="file://$MODULE_DIR$/lab3/cmake-build-debug" />
+      <excludeFolder url="file://$MODULE_DIR$/lab4/.idea" />
+      <excludeFolder url="file://$MODULE_DIR$/lab4/cmake-build-debug" />
     </content>
     <orderEntry type="inheritedJdk" />
     <orderEntry type="sourceFolder" forTests="false" />
