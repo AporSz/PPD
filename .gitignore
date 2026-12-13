@@ -45,3 +45,28 @@ MatrixF.txt
 /hw5/build-release/
 /hw6/build-release/
 /hw6/build-release-hw6/
+MatrixF.txt
+ConvolutionM.txt
+/hw7/CUDA_Project/output*.txt
+/hw7/CUDA_Project/results_*.csv
+/hw7/build*/
+
+# --- Kiro/CUDA workspace additions ---
+# VS Code
+.vscode/
+# OS metadata
+.DS_Store
+Thumbs.db
+# Office lock/temp files
+~$*.docx
+# CUDA/MSVC build artifacts
+*.exe
+*.obj
+*.o
+*.pdb
+*.ilk
+*.exp
+*.lib
+# Kiro
+.kiroignore
+.kiro/
