@@ -31,37 +31,7 @@ __device__ __forceinline__ int clampIdx(int v, int hi) {
     return lo_clamped > hi ? hi : lo_clamped;
 }
 
-// ---------------------------------------------------------------------------
-// Seam classification and compact packing.
-//
-// Why seams exist: a block reads an r-wide halo around its tile. A cell within
-// r of an INTERNAL block boundary (a boundary with a populated block on the
-// other side) is therefore read by a neighbouring block. If phase 1 overwrote
-// it in d_F, that neighbour might read the convolved value instead of the
-// original -> a read/write race across blocks. So phase 1 parks such cells in a
-// side buffer and leaves d_F untouched there; phase 2 commits them after all
-// reads are done.
-//
-// Compact storage (NOT a second N*M matrix):
-//   Horizontal strips: for each internal horizontal boundary c (global row
-//     c*B, c = 1..gridY-1), the 2r rows [c*B - r, c*B + r - 1] across all M
-//     columns. Base offset for boundary c: (c-1)*2r*M. Index within:
-//     localRow*M + col, localRow = row - (c*B - r) in [0, 2r).
-//   Vertical strips: for each internal vertical boundary c (global col c*B),
-//     the 2r columns [c*B - r, c*B + r - 1] across all N rows. Base offset:
-//     (c-1)*2r*N. Index within: localCol*N + row, localCol = col-(c*B-r) in [0,2r).
-//
-// Total: 2r*(gridY-1)*M + 2r*(gridX-1)*N ints -- proportional to the number of
-// internal grid lines (O(k*M + k*N)), never N*M.
-//
-// A corner cell (near both a horizontal and a vertical boundary) is parked in
-// BOTH strips. Both store the same computed sum, so committing either is
-// correct and nothing is dropped or double-counted.
-// ---------------------------------------------------------------------------
 
-// For a global index along one axis, does it sit within r of an internal
-// boundary on the LEFT side of its block (off < r, block to the left exists)?
-// Returns the boundary column index c (>=1) or 0 if none.
 __device__ __forceinline__ int leftBoundary(int idx, int B, int r) {
     int off = idx % B;
     int blockStart = idx - off;
@@ -78,24 +48,14 @@ __device__ __forceinline__ int rightBoundary(int idx, int dim, int B, int r) {
     return 0;
 }
 
-// Which internal boundary (if any) governs this index. A cell can only be near
-// one boundary per axis as long as B >= 2r (the required/typical case). When
-// B < 2r a cell could be near two internal lines at once; we still pick one
-// boundary deterministically (left takes precedence), and because every strip
-// stores the full computed sum, committing from that one strip is correct.
+
 __device__ __forceinline__ int seamBoundary(int idx, int dim, int B, int r) {
     int lb = leftBoundary(idx, B, r);
     if (lb) return lb;
     return rightBoundary(idx, dim, B, r);
 }
 
-// ---------------------------------------------------------------------------
-// Phase 1: compute every output cell from shared-memory originals, write
-// interior cells to d_F and park seam cells in the strip buffers.
-//
-// Shared tile is (B + 2r) x (B + 2r): block's own cells plus an r-wide halo on
-// each side, halo indices clamped to the matrix edge.
-// ---------------------------------------------------------------------------
+
 __global__ void convolvePhase1(int* __restrict__ d_F,
                                int* __restrict__ d_hseam, int* __restrict__ d_vseam,
                                int n, int m, int k, int B, int gridX, int gridY) {
@@ -153,13 +113,13 @@ __global__ void convolvePhase1(int* __restrict__ d_F,
         int localCol = col - stripLeft;            // 0 .. 2r-1
         int base = (vBoundary - 1) * (2 * r) * n;
         d_vseam[base + localCol * n + row] = sum;
-    }
-}
-
-// Phase 2 runs after phase 1's grid-wide completion (separate launch = implicit
+    }// Phase 2 runs after phase 1's grid-wide completion (separate launch = implicit
 // barrier). All originals have been read, so overwriting seam cells is safe.
 // Each seam cell copies its parked value back; interior cells do nothing. A
 // corner reads from the horizontal strip (either strip holds the same value).
+}
+
+
 __global__ void convolvePhase2(int* __restrict__ d_F,
                                const int* __restrict__ d_hseam, const int* __restrict__ d_vseam,
                                int n, int m, int k, int B) {
