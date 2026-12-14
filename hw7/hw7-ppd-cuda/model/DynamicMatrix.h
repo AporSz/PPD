@@ -7,11 +7,13 @@
 class DynamicMatrix : public Matrix {
 private:
     int n, m;
-    int** a;
+    int* a;
 
 public:
     DynamicMatrix(int n, int m);
     ~DynamicMatrix() override;
+    int* data() { return this->a; }
+    const int* data() const { return this->a; }
     int get(int i, int j) override;
     void set(int v, int i, int j) override;
     int getN() override;

@@ -9,10 +9,10 @@
 #include <string>
 
 #include "model/Matrix.h"
+#include "model/DynamicMatrix.h"
 #include "executors/ConvolutionExecutor.h"
-#include "executors/HorizontalExecutor.h"
-#include "executors/SequentialExecutor.h"
-#include "executors/VerticalExecutor.h"
+#include "executors/GeneralSequentialExecutor.h"
+#include "executors/CudaExecutor.h"
 
 using namespace std;
 using namespace std::chrono;
@@ -40,26 +40,36 @@ string resolvePath(const string& relPath) {
     return relPath;
 }
 
+void printUsage(const char* prog) {
+    cerr << "Usage: " << prog << " <mode> [block]\n"
+         << "  mode  s  sequential baseline (writes sequential.txt)\n"
+         << "  mode  c  CUDA (verifies against sequential.txt); block = tile side B, default 16\n"
+         << "Examples: " << prog << " s   |   " << prog << " c 16\n";
+}
+
 int main(int argc, char* argv[]) {
-    if (argc != 3) {
-        cerr << "Error: expected arguments <threads> <s|h|v>.\n";
+    if (argc < 2 || argc > 3) {
+        printUsage(argv[0]);
         return 1;
     }
 
-    int p;
-    string type = argv[2];
-    transform(type.begin(), type.end(), type.begin(), [](unsigned char c) {
+    string mode = argv[1];
+    transform(mode.begin(), mode.end(), mode.begin(), [](unsigned char c) {
         return static_cast<char>(tolower(c));
     });
 
+    int block = 16;
     try {
-        p = stoi(argv[1]);
-        if (p <= 0) throw invalid_argument("Number of threads must be positive");
-        if (type != "s" && type != "h" && type != "v") {
-            throw invalid_argument("Executor must be 's', 'h', or 'v'");
+        if (mode != "s" && mode != "c") {
+            throw invalid_argument("Mode must be 's' (sequential) or 'c' (CUDA)");
+        }
+        if (argc == 3) {
+            block = stoi(argv[2]);
+            if (block <= 0) throw invalid_argument("Block size must be positive");
         }
     } catch (const exception& e) {
         cerr << "Error: " << e.what() << "\n";
+        printUsage(argv[0]);
         return 1;
     }
 
@@ -71,38 +81,51 @@ int main(int argc, char* argv[]) {
     try {
         unique_ptr<Matrix> F(Matrix::fromFile(inputPath));
         unique_ptr<Matrix> C(Matrix::fromFile(convolutionPath));
-        if (C->getN() != 3 || C->getM() != 3) {
-            throw invalid_argument("HW3 requires a 3x3 convolution matrix.");
+
+        int k = C->getN();
+        if (C->getM() != k) {
+            throw invalid_argument("Convolution matrix must be square (k x k).");
         }
-        if (type == "h" && p > F->getN()) {
-            throw invalid_argument("Line-based thread count cannot exceed the number of rows.");
-        }
-        if (type == "v" && p > F->getM()) {
-            throw invalid_argument("Line-based thread count cannot exceed the number of columns.");
+        if (k % 2 == 0) {
+            throw invalid_argument("Convolution size k must be odd.");
         }
 
         unique_ptr<ConvolutionExecutor> executor;
-        if (type == "s") {
-            executor = make_unique<SequentialExecutor>(F.get(), C.get());
-        } else if (type == "h") {
-            executor = make_unique<HorizontalExecutor>(F.get(), C.get());
+        CudaExecutor* cudaExec = nullptr;
+        if (mode == "s") {
+            executor = make_unique<GeneralSequentialExecutor>(F.get(), C.get());
         } else {
-            executor = make_unique<VerticalExecutor>(F.get(), C.get());
+            // CUDA needs the flat buffer owned by DynamicMatrix.
+            auto* dynF = dynamic_cast<DynamicMatrix*>(F.get());
+            if (dynF == nullptr) {
+                throw runtime_error("CUDA path requires a DynamicMatrix input.");
+            }
+            auto owned = make_unique<CudaExecutor>(dynF, C.get(), block);
+            cudaExec = owned.get();
+            executor = std::move(owned);
         }
 
         const auto t0 = high_resolution_clock::now();
-        executor->executeTask(type == "s" ? 1 : p);
+        executor->executeTask(1);
         const auto t1 = high_resolution_clock::now();
 
         F->toFile(outputPath);
-        if (type == "s") {
+        if (mode == "s") {
             F->toFile(sequentialPath);
         } else if (!verify(sequentialPath, outputPath)) {
             throw runtime_error("Incorrect solution or missing sequential reference.");
         }
 
-        duration<double, milli> ms = t1 - t0;
-        cout << ms.count() << "\n";
+        // Timing: sequential reports wall ms; CUDA reports its own total GPU time
+        // (H2D + kernels + D2H) measured with chrono inside the executor, plus
+        // kernel-only time from cudaEvent. File I/O is outside all of these.
+        if (mode == "c" && cudaExec != nullptr) {
+            cout << "total_gpu_ms " << cudaExec->getTotalMs()
+                 << "  kernel_ms " << cudaExec->getKernelMs() << "\n";
+        } else {
+            duration<double, milli> ms = t1 - t0;
+            cout << ms.count() << "\n";
+        }
     } catch (const exception& e) {
         cerr << "Error: " << e.what() << "\n";
         return 1;

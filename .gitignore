@@ -45,8 +45,6 @@ MatrixF.txt
 /hw5/build-release/
 /hw6/build-release/
 /hw6/build-release-hw6/
-MatrixF.txt
-ConvolutionM.txt
 /hw7/CUDA_Project/output*.txt
 /hw7/CUDA_Project/results_*.csv
 /hw7/build*/
@@ -70,3 +68,4 @@ Thumbs.db
 # Kiro
 .kiroignore
 .kiro/
+/hw7/hw7-ppd-cuda/build-release/
